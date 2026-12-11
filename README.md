@@ -111,6 +111,20 @@ It launches a Settings instance (or reuses the one in `off-chain/settings.json`)
 
 Re-running is safe: a step whose result is still on chain is skipped. The reference script sits at an address of a native script that can never be satisfied, so no wallet can spend it by accident. `settings_utxo` is the Settings UTxO at deploy time; it moves with every `pause`/`unpause`.
 
+## Frontend
+
+`frontend/` is a one-page browser UI (Vite + React) for Termul grants on **preprod**. Connect a CIP-30 wallet set to preprod, list every grant with its milestones, approve, claim, claw back or close them, and create new grants with the connected wallet as funder. It reads the grant and Settings instance from `deployments/preprod.json` (see [Deployment (preprod)](#deployment-preprod)) and shows "not deployed yet" while that file is missing.
+
+Setup: copy [`frontend/.env.example`](frontend/.env.example) to `frontend/.env.local` and set your own provider key: `VITE_PROVIDER=demeter` (default) with `VITE_DEMETER_API_KEY`, `blockfrost` with `VITE_BLOCKFROST_PROJECT_ID`, or `koios` with an optional `VITE_KOIOS_API_KEY`. Vite puts the key into the page, so use a key you are fine exposing to its users.
+
+Run it with one command, then open http://localhost:5173:
+
+```bash
+just -f frontend/Justfile dev
+```
+
+It builds the on-chain blueprint and the off-chain package first when `off-chain/dist` is missing. `just build` and `just test` also build and test the frontend.
+
 ## Devnet: Yaci DevKit
 
 The `devnet/` directory runs a local throwaway chain via Yaci DevKit. `just test-integration` spins it up, runs an integration smoke test, and tears it down; `just -f devnet/Justfile dev` starts a persistent devnet that off-chain components connect to automatically (via `.env`).
