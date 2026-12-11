@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Grant, GrantCredential, Milestone } from "termul-off-chain";
 
 import { NETWORK_ID, readContract, type Session } from "@/chain";
-import { CARDANOSCAN, CopyButton, ExternalA, MilestoneBar, Notice, rowEntrance, Tween } from "@/app/parts";
+import { CARDANOSCAN, CopyButton, ExternalA, MilestoneBar, Notice, rowEntrance, Tween, Usd, UsdNote } from "@/app/parts";
 import { go, routes } from "@/app/route";
 import { useTx } from "@/app/tx";
 import { useLoad } from "@/app/use-load";
@@ -116,6 +116,7 @@ export function GrantDetail({ id, session, onConnect }: Props) {
               milestone={m}
               last={ix === grant.datum.milestones.length - 1}
               asset={formatAmount(grant.datum.asset, m.amount)}
+              usd={isLovelace(grant.datum.asset) ? m.amount : null}
               action={(a) => actionButton(a, ix)}
             />
           ))}
@@ -174,6 +175,7 @@ function Summary({ grant, roles, closeAction }: { grant: Grant; roles: Set<Role>
   const { datum, utxo } = grant;
   const totals = grantTotals(datum);
   const amount = (v: bigint) => formatAmount(datum.asset, v);
+  const ada = isLovelace(datum.asset);
   const recipient = formatAddress(datum.recipient, NETWORK_ID);
   return (
     <section aria-labelledby="grant-title" className="grid gap-6">
@@ -202,16 +204,20 @@ function Summary({ grant, roles, closeAction }: { grant: Grant; roles: Set<Role>
         </Stat>
         <Stat label="Total">
           <Tween value={totals.total} format={amount} />
+          {ada && <Usd lovelace={totals.total} />}
         </Stat>
         <Stat label="Released">
           <Tween value={totals.released} format={amount} />
+          {ada && <Usd lovelace={totals.released} />}
         </Stat>
         <Stat label="Remaining">
           <Tween value={totals.remaining} format={amount} />
+          {ada && <Usd lovelace={totals.remaining} />}
         </Stat>
       </dl>
 
       <MilestoneBar milestones={datum.milestones} />
+      {ada && <UsdNote />}
 
       <dl className="grid gap-3 rounded-card border border-hairline bg-card p-4 md:grid-cols-3 md:p-5">
         <Party label="Funder" credential={datum.funder} you={roles.has("funder")} />
@@ -267,12 +273,14 @@ function MilestoneRow({
   milestone: m,
   last,
   asset,
+  usd,
   action,
 }: {
   ix: number;
   milestone: Milestone;
   last: boolean;
   asset: string;
+  usd: bigint | null;
   action: (a: Action) => ReactNode;
 }) {
   const now = Date.now();
@@ -296,7 +304,10 @@ function MilestoneRow({
         <div className="grid gap-1 pt-1">
           <p className="flex flex-wrap items-baseline gap-x-3">
             <span className="font-medium">Milestone {ix + 1}</span>
-            <span className="font-mono text-sm">{asset}</span>
+            <span className="font-mono text-sm">
+              {asset}
+              {usd !== null && <Usd lovelace={usd} className="ml-2 inline" />}
+            </span>
           </p>
           <p className="text-sm text-muted-foreground">
             <time dateTime={new Date(m.deadline).toISOString()}>{formatDeadline(m.deadline)}</time>

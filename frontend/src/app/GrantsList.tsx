@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Grant } from "termul-off-chain";
 
 import { readContract, type Session } from "@/chain";
-import { MilestoneBar, Notice, rowEntrance, Segmented } from "@/app/parts";
+import { MilestoneBar, Notice, rowEntrance, Segmented, Usd } from "@/app/parts";
 import { routes } from "@/app/route";
 import { useLoad } from "@/app/use-load";
 import {
@@ -155,6 +155,7 @@ function GrantRows({ grants, keyHash, connected }: { grants: Grant[]; keyHash: s
                 </span>
                 <span className="font-mono text-sm md:text-right">
                   {formatAmount(datum.asset, grantTotals(datum).total)}
+                  {isLovelace(datum.asset) && <Usd lovelace={grantTotals(datum).total} />}
                 </span>
                 <MilestoneBar milestones={datum.milestones} className="order-last col-span-2 md:order-none md:col-span-1" />
                 <span className="text-right text-sm text-muted-foreground md:text-left">

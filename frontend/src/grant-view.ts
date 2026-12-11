@@ -24,6 +24,16 @@ export function formatAsset(a: GrantAsset): string {
   return isLovelace(a) ? "ADA" : `${a.policyId}.${a.assetName}`;
 }
 
+/** A fixed display rate, not a live price: ADA amounts show a rough USD figure beside them. */
+export const ADA_USD = 0.45;
+
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+/** Lovelace as an approximate USD figure at ADA_USD: 15000000n -> "≈ $6.75". */
+export function formatUsd(lovelace: bigint): string {
+  return `≈ ${usd.format((Number(lovelace) / 1e6) * ADA_USD)}`;
+}
+
 /** An amount of the grant asset: ADA for lovelace, raw units otherwise. */
 export function formatAmount(a: GrantAsset, amount: bigint): string {
   return isLovelace(a) ? `${formatAda(amount)} ADA` : amount.toString();

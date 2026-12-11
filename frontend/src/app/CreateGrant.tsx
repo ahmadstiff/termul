@@ -3,7 +3,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { MAX_MILESTONES } from "termul-off-chain";
 
 import { errorMessage, NETWORK_ID, type Session } from "@/chain";
-import { Segmented, Tween } from "@/app/parts";
+import { Segmented, Tween, Usd } from "@/app/parts";
 import { go, routes } from "@/app/route";
 import { useTx } from "@/app/tx";
 import {
@@ -307,6 +307,7 @@ function FormSummary({
         <span className="font-mono text-2xl">
           <Tween value={total} format={amount} />
         </span>
+        {ada && <Usd lovelace={total} />}
       </div>
       <dl className="grid gap-3 text-sm">
         <div className="flex justify-between gap-4">

@@ -8,6 +8,7 @@ import {
   canClose,
   filterGrants,
   formatAda,
+  formatUsd,
   grantTotals,
   nextAction,
   nextDeadline,
@@ -50,6 +51,13 @@ describe("formatAda", () => {
     expect(formatAda(1_500_000n)).toBe("1.5");
     expect(formatAda(2_000_000n)).toBe("2");
     expect(formatAda(1n)).toBe("0.000001");
+  });
+});
+
+describe("formatUsd", () => {
+  it("converts lovelace at the fixed rate, rounded to cents", () => {
+    expect(formatUsd(15_000_000n)).toBe("≈ $6.75");
+    expect(formatUsd(6_000_000_000n)).toBe("≈ $2,700.00");
   });
 });
 

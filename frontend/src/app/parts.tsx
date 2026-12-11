@@ -3,6 +3,7 @@ import { animate, motion, useReducedMotion } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Milestone, MilestoneStatus } from "termul-off-chain";
 
+import { ADA_USD, formatUsd } from "@/grant-view";
 import { cn } from "@/lib/utils";
 
 // Small shared pieces of the app's views.
@@ -154,3 +155,19 @@ export function Notice({ title, children }: { title: string; children?: ReactNod
     </div>
   );
 }
+
+/** The USD figure under an ADA amount, at the fixed ADA_USD rate. */
+export function Usd({ lovelace, className }: { lovelace: bigint; className?: string }) {
+  return (
+    <span
+      title={`At a fixed $${ADA_USD} per ADA, not a live price`}
+      className={cn(className ?? "block", "font-sans text-[13px] tabular-nums text-subtle")}
+    >
+      {formatUsd(lovelace)}
+    </span>
+  );
+}
+
+export const UsdNote = () => (
+  <p className="text-[13px] text-subtle">USD figures use a fixed ${ADA_USD} per ADA for reference, not a live price.</p>
+);
