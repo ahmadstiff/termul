@@ -23,6 +23,7 @@ import {
 } from "@/grant-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdaMark } from "@/components/AdaMark";
 import { cn } from "@/lib/utils";
 
 const FILTERS: { value: GrantFilter; label: string }[] = [
@@ -143,7 +144,14 @@ function GrantRows({ grants, keyHash, connected }: { grants: Grant[]; keyHash: s
               >
                 <span className="font-mono text-[13px]">{shortHash(g.id)}</span>
                 <span className="text-right text-sm text-muted-foreground md:text-left">
-                  {isLovelace(datum.asset) ? "ADA" : shortHash(datum.asset.policyId, 6, 4)}
+                  {isLovelace(datum.asset) ? (
+                    <span className="inline-flex items-center gap-2">
+                      <AdaMark />
+                      ADA
+                    </span>
+                  ) : (
+                    shortHash(datum.asset.policyId, 6, 4)
+                  )}
                 </span>
                 <span className="font-mono text-sm md:text-right">
                   {formatAmount(datum.asset, grantTotals(datum).total)}

@@ -14,6 +14,7 @@ import {
   validateForm,
 } from "@/create-form";
 import { formatAda, formatDeadline, relativeTime } from "@/grant-view";
+import { AdaMark } from "@/components/AdaMark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,7 +133,15 @@ export function CreateGrant({ session, onConnect }: Props) {
               label="Asset"
               value={form.assetKind}
               options={[
-                { value: "ada", label: "ADA" },
+                {
+                  value: "ada",
+                  label: (
+                    <>
+                      <AdaMark />
+                      ADA
+                    </>
+                  ),
+                },
                 { value: "token", label: "Native token" },
               ]}
               onChange={(assetKind) => set({ assetKind })}

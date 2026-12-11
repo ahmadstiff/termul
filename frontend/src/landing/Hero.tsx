@@ -3,6 +3,7 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import Counter from "@/components/Counter";
 import Topography from "@/components/Topography";
+import { AdaMark } from "@/components/AdaMark";
 import { cn } from "@/lib/utils";
 
 import { APP_URL } from "./links";
@@ -118,7 +119,10 @@ function GrantPreview({ animate }: { animate: boolean }) {
               <div className="text-lg font-medium">Cardano tooling grant</div>
               <div className="font-mono text-[13px] text-subtle">7f3a…c21e</div>
             </div>
-            <div className="font-mono text-lg">6,000 ₳</div>
+            <div className="flex items-center gap-2 font-mono text-lg">
+              <AdaMark className="size-5" />
+              6,000 ₳
+            </div>
           </div>
           <ul className="mt-5 divide-y divide-hairline border-t border-hairline">
             {MILESTONES.map((m) => (

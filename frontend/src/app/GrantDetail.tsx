@@ -18,6 +18,7 @@ import {
   formatAsset,
   formatDeadline,
   grantTotals,
+  isLovelace,
   mayTake,
   milestoneAction,
   relativeTime,
@@ -27,6 +28,7 @@ import {
 } from "@/grant-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdaMark } from "@/components/AdaMark";
 import { cn } from "@/lib/utils";
 
 const ONLY: Record<Role, string> = {
@@ -189,7 +191,14 @@ function Summary({ grant, roles, closeAction }: { grant: Grant; roles: Set<Role>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline md:grid-cols-4">
         <Stat label="Asset">
-          <span className="break-all">{formatAsset(datum.asset)}</span>
+          {isLovelace(datum.asset) ? (
+            <span className="inline-flex items-center gap-2">
+              <AdaMark />
+              ADA
+            </span>
+          ) : (
+            <span className="break-all">{formatAsset(datum.asset)}</span>
+          )}
         </Stat>
         <Stat label="Total">
           <Tween value={totals.total} format={amount} />
