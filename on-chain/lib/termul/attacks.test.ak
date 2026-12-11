@@ -19,7 +19,7 @@ use cardano/transaction.{
 use helpers.{mock_settings_input, test_settings_token_name}
 use termul/fixtures as f
 use termul/types.{
-  Approve, Approved, Claim, Clawback, Close, Create, Finish, GrantDatum,
+  Approve, Approved, Asset, Claim, Clawback, Close, Create, Finish, GrantDatum,
   Milestone, Paid, Pending, max_milestones,
 }
 
@@ -822,4 +822,19 @@ test prop_solvency_claim_leak_rejected(
     |> f.set_status(2, Approved)
   let tx = shift_output(f.claim(d, ix), 0, f.stable_policy, "USDM", -leak)
   f.run_spend(d, Claim { ix, out_ix: 0, pay_ix: 1 }, tx)
+}
+
+// ------------------------------------------------------------------------- T17
+
+test t17_self_referential_asset() fail {
+  // Grant funded in its own grant token: could never pay out. One milestone of
+  // 1 unit, and the output holds exactly one token, so funding and the token
+  // count both pass: only the self-reference check rejects it.
+  let own_token = Asset { policy_id: f.grant_hash, asset_name: f.grant_token() }
+  let d = GrantDatum { ..f.base(f.lovelace), asset: own_token }
+    |> f.with_milestones(
+        [Milestone { amount: 1, deadline: f.d1, status: Pending }],
+      )
+  let tx = f.create(d) |> shift_output(0, f.grant_hash, f.grant_token(), -1)
+  f.run_mint(create_redeemer(), tx)
 }

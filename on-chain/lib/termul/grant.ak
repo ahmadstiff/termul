@@ -29,8 +29,8 @@ pub fn grant_token_name(seed: OutputReference) -> AssetName {
 /// Minting policy rules (spec: Minting rules). `own_policy` is the grant
 /// script hash, which is also its spending payment credential.
 pub fn validate_mint(
-  _settings_policy: PolicyId,
-  _settings_token_name: AssetName,
+  settings_policy: PolicyId,
+  settings_token_name: AssetName,
   redeemer: MintRedeemer,
   own_policy: PolicyId,
   tx: Transaction,
@@ -50,8 +50,12 @@ pub fn validate_mint(
         0,
       )
       and {
+        // No new grants while paused (invariant 7).
+        !protocol_settings.read(tx, settings_policy, settings_token_name).pause_protocol,
         qty == 1,
         name == grant_token_name(seed),
+        // A grant funded in its own token could never pay out.
+        datum.asset.policy_id != own_policy,
         out.address.payment_credential == Script(own_policy),
         assets.quantity_of(out.value, own_policy, name) == 1,
         holding(out.value, datum.asset) >= total,

@@ -163,6 +163,7 @@ fn create(asset: Asset) -> Bool {
     mint: from_asset(own_policy, token(), 1),
     validity_range: interval.between(0, 500),
   }
+    |> with_settings(False)
   validate_mint(
     test_settings_policy,
     test_settings_token_name,

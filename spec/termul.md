@@ -118,13 +118,15 @@ assumes how many inputs, outputs or signers the transaction has.
 
 | Redeemer | Must hold |
 |----------|-----------|
-| `Create` | `seed` is among the inputs. Exactly `+1` token named `blake2b_256(cbor(seed))` is minted under this policy, and nothing else under it. Output `out_ix` is at this script's payment credential and holds that token. Its inline `GrantDatum` is well formed (below). It holds at least the sum of all milestone `amount`s in `asset`. |
+| `Create` | The Settings reference input says `pause_protocol: False` (same check as spending rule 2). `seed` is among the inputs. Exactly `+1` token named `blake2b_256(cbor(seed))` is minted under this policy, and nothing else under it. Output `out_ix` is at this script's payment credential and holds that token. Its inline `GrantDatum` is well formed (below). It holds at least the sum of all milestone `amount`s in `asset`. |
 | `Close`  | Exactly `-1` of one grant token is burned under this policy, and nothing else under it. The spend of that grant's UTxO (redeemer `Finish`) checks the rest. |
 
 A well-formed datum at creation:
 - `milestones` has 1 to 20 entries (`MAX_MILESTONES = 20`), keeping the datum
   and execution cost bounded.
 - Every `amount > 0`. Every `status = Pending`.
+- `asset.policy_id` is not this script's policy: a grant funded in its own
+  token could never pay out.
 - Deadlines are strictly increasing, and the first one is later than the
   transaction's validity upper bound.
 
@@ -171,8 +173,15 @@ Same instance and rules as in [`giftcard.md`](giftcard.md#settings-contracts-lib
 | | |
 |---|---|
 | Inputs  | The funder's `seed` UTxO, plus funding UTxOs. |
+| Reference inputs | Settings UTxO. |
 | Mint    | `+1` grant token, redeemer `Create { seed, out_ix }`. |
+| Validity | Finite upper bound, earlier than the first deadline. |
 | Outputs | `out_ix`: grant token + funds (sum of amounts in `asset`) + min-ADA, at the `grant` address, inline `GrantDatum`. |
+
+For a lovelace grant the validator only requires the sum of amounts. The
+off-chain code also locks the output's min-ADA on top, so the UTxO stays
+valid after the last milestone leaves; the funder gets that buffer back at
+Close.
 
 ### Approve
 
@@ -271,6 +280,7 @@ end-to-end case in `off-chain/` where it needs real transactions).
 | T14 | Open validity range | Submit with no upper or lower bound to dodge deadline checks | Rules that read a bound require it to be finite |
 | T15 | Premature close | Funder closes while milestones are still `Pending` or `Approved` | `Finish` requires all milestones final |
 | T16 | Underfunded grant | Create a grant whose locked funds are less than its milestones | `Create` checks locked `asset` >= sum of amounts |
+| T17 | Self-referential asset | Fund a grant in its own grant token, locking it forever | `Create` requires `asset.policy_id` to differ from the grant policy |
 
 ## Trust assumptions
 
@@ -282,6 +292,13 @@ end-to-end case in `off-chain/` where it needs real transactions).
   proposed pause.
 - Node time comes from the transaction's validity range, which the ledger
   bounds to the current slot. Deadlines are accurate to the slot length.
+
+## Known limits
+
+- One `Close` per transaction: the minting policy expects exactly one grant
+  token name to move, so closing several grants takes several transactions.
+- Validity bounds are compared by value; whether a bound is inclusive is
+  ignored. Both readings keep the approve and clawback windows apart.
 
 ## Out of scope
 
