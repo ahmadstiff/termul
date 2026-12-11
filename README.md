@@ -73,10 +73,10 @@ The `grant` validator is deployed on **preprod**. `CARDANO_NETWORK=preprod` is s
 | | |
 |---|---|
 | Network | preprod |
-| Grant script address | `<grant_address from deployments/preprod.json>` |
-| Grant policy ID (= script hash) | `<grant_script_hash from deployments/preprod.json>` |
-| Reference script UTxO | `<reference_script_utxo from deployments/preprod.json>` |
-| Settings NFT | `<settings_policy>` / `<settings_token_name>` |
+| Grant script address | [`addr_test1wptq53emtlt3czp3yt2jeed5s93yd3hej836dmjq0mxndps4vr4xs`](https://preprod.cardanoscan.io/address/addr_test1wptq53emtlt3czp3yt2jeed5s93yd3hej836dmjq0mxndps4vr4xs) |
+| Grant policy ID (= script hash) | `560a473b5fd71c083122d52ce5b4816246c6f991e3a6ee407ecd3686` |
+| Reference script UTxO | [`c1d47f27a4459014abceae8b2b2490e88a284bd062d340021cd67b63327c9e2f#0`](https://preprod.cardanoscan.io/transaction/c1d47f27a4459014abceae8b2b2490e88a284bd062d340021cd67b63327c9e2f) |
+| Settings NFT | `f274bd1b2d4064061c69cc0f25386e0b1b8d4aaac331e70843b53c9e` / `73657474696e6773` (`settings`) |
 
 Prerequisites:
 

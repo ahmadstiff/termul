@@ -1,0 +1,18 @@
+{
+  "network": "preprod",
+  "grant_script_hash": "560a473b5fd71c083122d52ce5b4816246c6f991e3a6ee407ecd3686",
+  "grant_address": "addr_test1wptq53emtlt3czp3yt2jeed5s93yd3hej836dmjq0mxndps4vr4xs",
+  "settings_policy": "f274bd1b2d4064061c69cc0f25386e0b1b8d4aaac331e70843b53c9e",
+  "settings_token_name": "73657474696e6773",
+  "settings_utxo": "25253aeb006ec1a280582be5fd16af2d56339fc0bb2d68df010884afd36ae1cf#0",
+  "reference_script_utxo": "c1d47f27a4459014abceae8b2b2490e88a284bd062d340021cd67b63327c9e2f#0",
+  "deployed_at": "2026-12-11T13:01:37.929Z",
+  "settings_deployment": {
+    "seedUtxo": {
+      "txHash": "efcd34db69d0d457cbee7b8279de1a776fbc7d4b7b1d686d1acd1aebd3b6a35c",
+      "outputIndex": 0
+    },
+    "authKeyHash": "90c410ca6f4847db00ae64432be7f4557975d3e3616a43244a236f83",
+    "applyDelay": 0
+  }
+}

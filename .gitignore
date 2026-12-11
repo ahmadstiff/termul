@@ -34,3 +34,6 @@ devnet/.yaci-devnet.log
 
 # Agent worktrees
 .claude/worktrees/
+
+# Local Settings instance state (devnet runs overwrite it; preprod lives in deployments/)
+off-chain/settings.json
