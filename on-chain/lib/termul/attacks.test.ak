@@ -1,4 +1,4 @@
-//// Adversarial tests for Termul, one or more per threat T1-T16 of
+//// Adversarial tests for Termul, one or more per threat T1-T17 of
 //// spec/termul.md, plus baselines and boundary cases.
 ////
 //// Each attack takes a valid baseline from termul/fixtures, applies one
