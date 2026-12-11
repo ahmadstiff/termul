@@ -4,6 +4,7 @@ import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
+  KoiosProvider,
   MeshWallet,
   type NetworkInput,
   YaciProvider,
@@ -21,9 +22,18 @@ import { chainTime, ProtocolSettings, type SettingsDeployment } from "./settings
 const NETWORK_IDS = { preview: 0, preprod: 0, mainnet: 1 } as const;
 export type Network = keyof typeof NETWORK_IDS;
 
-// Demeter's Blockfrost-compatible API, authenticated by the key in the hostname.
-const demeterUrl = (network: Network, apiKey: string) =>
-  `https://${apiKey}.cardano-${network}.blockfrost-m1.demeter.run/api/v0`;
+// Demeter's Blockfrost-compatible API, authenticated by the key in the
+// hostname: Mesh's BlockfrostProvider sends no key header when given a base URL
+// (https://demeter.run/docs/blockfrost). `/api/v0` is optional there; kept.
+export const demeterUrl = (network: Network, apiKey: string) =>
+  `https://${apiKey}.cardano-${network}.blockfrost-m1.dmtr.host/api/v0`;
+
+// Koios names mainnet "api" (https://api.koios.rest).
+const KOIOS_NETWORKS = { preview: "preview", preprod: "preprod", mainnet: "api" } as const;
+
+/** Public providers used when INDEXER_URL is blank (PROVIDER=…). */
+export const PUBLIC_PROVIDERS = ["demeter", "blockfrost", "koios"] as const;
+export type PublicProvider = (typeof PUBLIC_PROVIDERS)[number];
 
 // How this project reaches the chain. The choice is driven entirely by the
 // shared ../.env, which is the cardano-init interface contract's connection
@@ -32,13 +42,16 @@ const demeterUrl = (network: Network, apiKey: string) =>
 //   • INDEXER_URL set → a local devnet is up (e.g. Yaci DevKit). Use a
 //     YaciProvider against its Blockfrost-compatible API; no API key is
 //     needed, and the devnet's faucet (YACI_ADMIN_URL) can fund wallets.
-//   • INDEXER_URL absent → Demeter's Blockfrost-compatible API, which needs
-//     DEMETER_API_KEY.
-export type ChainProvider = BlockfrostProvider | YaciProvider;
+//   • INDEXER_URL absent → a public provider picked by PROVIDER, with a key
+//     the user supplies: demeter (default; DEMETER_API_KEY), blockfrost
+//     (BLOCKFROST_PROJECT_ID) or koios (KOIOS_API_KEY, optional).
+export type ChainProvider = BlockfrostProvider | YaciProvider | KoiosProvider;
 
 export type ProviderConfig =
   | { kind: "yaci"; url: string; adminUrl?: string }
-  | { kind: "blockfrost"; url: string };
+  | { kind: "blockfrost"; url: string }
+  | { kind: "blockfrost-project"; projectId: string }
+  | { kind: "koios"; network: (typeof KOIOS_NETWORKS)[Network]; token?: string };
 
 export type GiftCardEnv = {
   network: Network;
@@ -58,9 +71,11 @@ export type EnvResult =
  * already set in `process.env`.
  *
  * Connecting to a local devnet (INDEXER_URL set): requires MNEMONIC.
- * Connecting to Demeter (INDEXER_URL absent): requires DEMETER_API_KEY and
- * MNEMONIC. CARDANO_NETWORK is optional (preview | preprod | mainnet;
- * default preview).
+ * Otherwise PROVIDER (demeter | blockfrost | koios; default demeter) picks a
+ * public provider: demeter needs DEMETER_API_KEY, blockfrost needs
+ * BLOCKFROST_PROJECT_ID, koios takes an optional KOIOS_API_KEY. MNEMONIC is
+ * required in every mode. CARDANO_NETWORK is optional (preview | preprod |
+ * mainnet; default preview).
  */
 export function loadEnv(
   envFiles = ["../.env", ".env.local", ".env"],
@@ -77,18 +92,30 @@ export function loadEnv(
   if (!(network in NETWORK_IDS))
     missing.push("CARDANO_NETWORK (one of preview|preprod|mainnet)");
 
-  // The connection seam: a local devnet (INDEXER_URL) wins over Demeter.
+  // The connection seam: a local devnet (INDEXER_URL) wins over any public provider.
   let provider: ProviderConfig;
   if (indexerUrl) {
     const adminUrl = (process.env.YACI_ADMIN_URL ?? "").trim();
     provider = { kind: "yaci", url: indexerUrl, adminUrl: adminUrl || undefined };
   } else {
-    const apiKey = (process.env.DEMETER_API_KEY ?? "").trim();
-    if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
-    provider = {
-      kind: "blockfrost",
-      url: demeterUrl(network in NETWORK_IDS ? network : "preview", apiKey),
-    };
+    const net: Network = network in NETWORK_IDS ? network : "preview";
+    const choice = (process.env.PROVIDER ?? "").trim().toLowerCase() || "demeter";
+    const key = (name: string) => (process.env[name] ?? "").trim();
+    if (choice === "blockfrost") {
+      const projectId = key("BLOCKFROST_PROJECT_ID");
+      // Blockfrost project ids start with their network; Mesh picks the host from it.
+      if (!projectId.startsWith(net))
+        missing.push(`BLOCKFROST_PROJECT_ID (a ${net}… project id from blockfrost.io)`);
+      provider = { kind: "blockfrost-project", projectId };
+    } else if (choice === "koios") {
+      provider = { kind: "koios", network: KOIOS_NETWORKS[net], token: key("KOIOS_API_KEY") || undefined };
+    } else {
+      if (choice !== "demeter")
+        missing.push(`PROVIDER (one of ${PUBLIC_PROVIDERS.join("|")})`);
+      const apiKey = key("DEMETER_API_KEY");
+      if (!apiKey) missing.push("DEMETER_API_KEY (or start a local devnet: INDEXER_URL)");
+      provider = { kind: "blockfrost", url: demeterUrl(net, apiKey) };
+    }
   }
 
   // A signing wallet is needed in both modes.
@@ -114,6 +141,12 @@ export function createProvider(config: ProviderConfig): ChainProvider {
       ? new YaciProvider(config.url, config.adminUrl)
       : new YaciProvider(config.url);
   }
+  if (config.kind === "koios") {
+    // Mesh sends no Authorization header when the token is undefined; the
+    // public Koios tier works without one.
+    return new KoiosProvider(config.network, config.token as string);
+  }
+  if (config.kind === "blockfrost-project") return new BlockfrostProvider(config.projectId);
   // A URL (not a project id) selects Mesh's custom-endpoint mode.
   return new BlockfrostProvider(config.url);
 }
@@ -177,7 +210,7 @@ export function saveDeployment(
 }
 
 /**
- * Wire up a provider (Yaci devnet or Demeter, per the environment) and a
+ * Wire up a provider (Yaci devnet or a public one, per the environment) and a
  * mnemonic-backed MeshWallet. The wallet is initialized and ready to use.
  */
 export async function createWalletFromEnv(env: GiftCardEnv): Promise<{

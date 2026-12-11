@@ -57,3 +57,11 @@ redeem txhash: _install
 
 clean:
     @rm -rf node_modules dist
+
+# Needs a blank INDEXER_URL in ../.env, plus a provider key and a funded
+# MNEMONIC in .env.local (see .env.example). Idempotent: re-running skips what
+# is already on chain.
+# Deploy to preprod: Settings + grant reference script → ../deployments/preprod.json
+deploy-preprod: _install
+    @bun run --silent bundle-blueprint
+    CARDANO_NETWORK=preprod bunx tsx src/deploy.ts
