@@ -55,5 +55,33 @@ create token lovelace: _install
 redeem txhash: _install
     bunx tsx src/cli.ts redeem {{txhash}}
 
+# Termul (spec/termul.md). Needs settings.json (`just settings-init`) and
+# MNEMONIC; the wallet is the funder. `bunx tsx src/termul-cli.ts --help` for
+# details. Lock a grant: reviewer/recipient are `self`, key:<hash> or an
+# address; asset is `lovelace` or <policyId><assetNameHex>; each milestone is
+# <amount>@<deadline> (POSIX ms, ISO date, or +<minutes>m).
+grant-create reviewer recipient asset +milestones: _install
+    bunx tsx src/termul-cli.ts grant-create {{reviewer}} {{recipient}} {{asset}} {{milestones}}
+
+# List every grant at the grant script address.
+grant-list: _install
+    bunx tsx src/termul-cli.ts grant-list
+
+# Reviewer approves milestone <ix> of grant <id>, before its deadline.
+grant-approve id ix: _install
+    bunx tsx src/termul-cli.ts grant-approve {{id}} {{ix}}
+
+# Pay approved milestone <ix> of grant <id> to its recipient (anyone may).
+grant-claim id ix: _install
+    bunx tsx src/termul-cli.ts grant-claim {{id}} {{ix}}
+
+# Funder reclaims pending milestone <ix> of grant <id>, after its deadline.
+grant-clawback id ix: _install
+    bunx tsx src/termul-cli.ts grant-clawback {{id}} {{ix}}
+
+# Funder closes grant <id> once every milestone is Paid or Reclaimed.
+grant-close id: _install
+    bunx tsx src/termul-cli.ts grant-close {{id}}
+
 clean:
     @rm -rf node_modules dist
