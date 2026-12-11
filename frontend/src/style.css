@@ -18,3 +18,24 @@ button {
 code {
   word-break: break-all;
 }
+
+.grant {
+  border: 1px solid #ccc;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+dt {
+  font-weight: bold;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #ddd;
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}

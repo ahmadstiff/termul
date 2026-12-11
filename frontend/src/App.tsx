@@ -1,7 +1,8 @@
 import { BrowserWallet } from "@meshsdk/core";
 import { useState } from "react";
 
-import { connect, deployment, NETWORK, type Session } from "@/chain";
+import { connect, deployment, errorMessage, NETWORK, type Session } from "@/chain";
+import { Grants } from "@/Grants";
 
 export function App() {
   return (
@@ -35,9 +36,12 @@ function WalletGate() {
 
   if (session !== null) {
     return (
-      <p>
-        Connected: <code>{session.address}</code> on {NETWORK} (network id {session.networkId})
-      </p>
+      <>
+        <p>
+          Connected: <code>{session.address}</code> on {NETWORK} (network id {session.networkId})
+        </p>
+        <Grants session={session} />
+      </>
     );
   }
   return (
@@ -51,8 +55,4 @@ function WalletGate() {
       {error && <p className="error">{error}</p>}
     </section>
   );
-}
-
-export function errorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
 }

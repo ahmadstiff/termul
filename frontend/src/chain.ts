@@ -66,3 +66,7 @@ export async function connect(walletId: string, deployed: Deployment): Promise<S
   }
   return { wallet, address: await wallet.getChangeAddress(), networkId, contract };
 }
+
+export function errorMessage(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
