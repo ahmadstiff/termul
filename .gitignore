@@ -31,3 +31,6 @@ logs/
 devnet/logs/
 devnet/.yaci-devnet.log
 *yaci-cli.history
+
+# Agent worktrees
+.claude/worktrees/

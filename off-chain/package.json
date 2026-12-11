@@ -31,7 +31,7 @@
     "prestart": "bun run bundle-blueprint",
     "start": "tsx src/cli.ts",
     "pretest": "bun run bundle-blueprint",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --no-file-parallelism"
   },
   "dependencies": {
     "@contracts-library/meshjs": "0.2.0",
