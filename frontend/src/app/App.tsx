@@ -1,82 +1,69 @@
-import { BrowserWallet } from "@meshsdk/core";
-import { useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { useEffect, useState } from "react";
 
-import { connect, deployment, errorMessage, NETWORK, type Session } from "@/chain";
-import { CreateGrant } from "@/CreateGrant";
-import { Grants } from "@/Grants";
-import { Hero, scrollToSection } from "@/components/Hero";
+import { deployment, NETWORK } from "@/chain";
+import { EASE, Notice } from "@/app/parts";
+import { type Route, routes, useRoute } from "@/app/route";
+import { useWallet } from "@/app/wallet";
+import { WalletControl, WalletDialog } from "@/app/WalletControl";
+import { Toaster } from "@/components/ui/sonner";
 
-type Wallet = ReturnType<typeof BrowserWallet.getInstalledWallets>[number];
+const routeKey = (r: Route) => (r.view === "grant" ? `grant/${r.id}` : r.view);
 
 export function App() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [error, setError] = useState("");
-  const wallets = BrowserWallet.getInstalledWallets();
+  const route = useRoute();
+  const wallet = useWallet();
+  const [walletOpen, setWalletOpen] = useState(false);
+  const openWallet = () => setWalletOpen(true);
+  const key = routeKey(route);
 
-  async function onConnect(walletId: string) {
-    setError("");
-    try {
-      setSession(await connect(walletId, deployment!));
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }
-
-  // One wallet: connect it straight away. Otherwise the picker below lists the choices.
-  function onNavConnect() {
-    const [only] = wallets;
-    if (deployment !== null && wallets.length === 1 && only) void onConnect(only.id);
-    else scrollToSection("app");
-  }
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [key]);
 
   return (
-    <>
-      <Hero address={session?.address ?? null} onConnect={onNavConnect} />
-      <main id="app" className="legacy">
+    <MotionConfig reducedMotion="user">
+      <header className="sticky top-0 z-40 border-b border-hairline bg-background">
+        <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-4 md:px-8">
+          <a href="/" className="rounded-sm text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Termul
+          </a>
+          <a
+            href={routes.list}
+            className="hidden rounded-sm text-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:block"
+          >
+            Grants
+          </a>
+          <span className="ml-auto font-mono text-[13px] text-subtle">{NETWORK}</span>
+          <WalletControl wallet={wallet} onConnect={openWallet} />
+        </div>
+      </header>
+      <main className="mx-auto max-w-[1200px] px-4 py-8 md:px-8 md:py-10">
         {deployment === null ? (
-          <p className="error">
-            Not deployed yet: <code>deployments/{NETWORK}.json</code> is missing. Run{" "}
-            <code>just -f off-chain/Justfile deploy-{NETWORK}</code>, then reload.
-          </p>
+          <Notice title="Not deployed yet">
+            <p>
+              <code className="font-mono">deployments/{NETWORK}.json</code> is missing. Run{" "}
+              <code className="font-mono">just -f off-chain/Justfile deploy-{NETWORK}</code>, then reload.
+            </p>
+          </Notice>
         ) : (
-          <WalletGate session={session} wallets={wallets} error={error} onConnect={onConnect} />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={key}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: EASE }}
+            >
+              {route.view === "list" && <Notice title="Grants" />}
+              {route.view === "grant" && <Notice title="Grant" />}
+              {route.view === "create" && <Notice title="Create grant" />}
+            </motion.div>
+          </AnimatePresence>
         )}
       </main>
-    </>
-  );
-}
-
-function WalletGate({
-  session,
-  wallets,
-  error,
-  onConnect,
-}: {
-  session: Session | null;
-  wallets: Wallet[];
-  error: string;
-  onConnect: (walletId: string) => void;
-}) {
-  if (session !== null) {
-    return (
-      <>
-        <p>
-          Connected: <code>{session.address}</code> on {NETWORK} (network id {session.networkId})
-        </p>
-        <Grants session={session} />
-        <CreateGrant session={session} />
-      </>
-    );
-  }
-  return (
-    <section>
-      {wallets.length === 0 && <p>No CIP-30 wallet found. Install one (Eternl, Lace, …) set to {NETWORK}.</p>}
-      {wallets.map((w) => (
-        <button key={w.id} onClick={() => onConnect(w.id)}>
-          Connect {w.name}
-        </button>
-      ))}
-      {error && <p className="error">{error}</p>}
-    </section>
+      <WalletDialog open={walletOpen} onOpenChange={setWalletOpen} connect={wallet.connect} />
+      <Toaster position="bottom-right" />
+    </MotionConfig>
   );
 }
