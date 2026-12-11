@@ -1,10 +1,16 @@
+import { fileURLToPath } from "node:url";
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+// Vitest reads this file too, so tests resolve `@/` the same way.
 export default defineConfig({
   plugins: [react()],
-  // termul-off-chain is linked from ../off-chain: one Mesh copy for both.
-  resolve: { dedupe: ["@meshsdk/core"] },
-  // Serve ../off-chain/dist and ../deployments in dev.
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    // termul-off-chain is installed from ../off-chain: one Mesh copy for both.
+    dedupe: ["@meshsdk/core"],
+  },
+  // Serve ../deployments in dev.
   server: { fs: { allow: [".."] } },
 });
