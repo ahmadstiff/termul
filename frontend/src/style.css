@@ -1,68 +1,97 @@
-body {
-  font-family: system-ui, sans-serif;
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 1rem;
-  line-height: 1.4;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/geist-mono";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-deepest: var(--deepest);
+  --color-raised: var(--raised);
+  --color-hairline: var(--hairline);
+  --color-subtle: var(--subtle);
+  --color-positive: var(--positive);
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-button {
-  margin: 0 0.25rem 0.25rem 0;
+/* Dark only: no light theme, no .dark toggle. */
+:root {
+  color-scheme: dark;
+  --radius: 10px;
+  --deepest: #12110f;
+  --background: #161513;
+  --foreground: #efe9de;
+  --card: #1c1a18;
+  --card-foreground: #efe9de;
+  --popover: #1c1a18;
+  --popover-foreground: #efe9de;
+  --raised: #262421;
+  --hairline: rgb(239 233 222 / 8%);
+  --primary: #ff8a3d;
+  --primary-foreground: #1a0e00;
+  --secondary: #262421;
+  --secondary-foreground: #efe9de;
+  --muted: #262421;
+  --muted-foreground: #aaa398;
+  --subtle: #8a847a;
+  --accent: #262421;
+  --accent-foreground: #efe9de;
+  --positive: #4cc38a;
+  --destructive: #e5484d;
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: #ff8a3d;
 }
 
-.error {
-  color: #b00020;
-  white-space: pre-wrap;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-[15px] text-foreground tabular-nums antialiased;
+  }
 }
 
-code {
-  word-break: break-all;
-}
-
-.grant {
-  border: 1px solid #ccc;
-  padding: 0.5rem 1rem;
-  margin-bottom: 1rem;
-}
-
-dt {
-  font-weight: bold;
-}
-
-table {
-  border-collapse: collapse;
-}
-
-th,
-td {
-  border: 1px solid #ddd;
-  padding: 0.25rem 0.5rem;
-  text-align: left;
-}
-
-label {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-label input:not([type="radio"]) {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-label.inline {
-  display: inline-block;
-  margin-right: 1rem;
-}
-
-fieldset {
-  margin-bottom: 1rem;
-}
-
-.row {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 0.5rem;
+/* CSS animations (dialogs, menus, toasts, the refresh spinner) follow the OS setting too. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
