@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { deployment, NETWORK } from "@/chain";
+import { GrantsList } from "@/app/GrantsList";
 import { EASE, Notice } from "@/app/parts";
 import { type Route, routes, useRoute } from "@/app/route";
 import { useWallet } from "@/app/wallet";
@@ -55,7 +56,7 @@ export function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18, ease: EASE }}
             >
-              {route.view === "list" && <Notice title="Grants" />}
+              {route.view === "list" && <GrantsList session={wallet.session} />}
               {route.view === "grant" && <Notice title="Grant" />}
               {route.view === "create" && <Notice title="Create grant" />}
             </motion.div>
