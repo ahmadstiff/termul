@@ -2,7 +2,7 @@
 // built library carries the validators with it — consumers importing the
 // package from a frontend or backend don't have to supply plutus.json.
 //
-// Runs automatically before build/test/start (npm "pre" hooks). Reads
+// Runs automatically before build/test/start (package.json "pre" scripts). Reads
 // ../blueprint/plutus.json if present; otherwise emits a null placeholder so
 // the sources still type-check before the on-chain component has been built.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";

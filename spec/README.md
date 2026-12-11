@@ -21,5 +21,7 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
+- [`termul.md`](termul.md): Termul, milestone grant escrow. The protocol this
+  project builds: source of truth for its validators and transactions.
 - [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
   generated project. Replace it with your own protocol's spec.
