@@ -7,7 +7,7 @@ import { Grants } from "@/Grants";
 
 export function App() {
   return (
-    <main>
+    <main className="legacy">
       <h1>Termul grants ({NETWORK})</h1>
       {deployment === null ? (
         <p className="error">

@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
@@ -7,7 +8,7 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 // Vitest reads this file too, so tests resolve `@/` the same way.
 export default defineConfig({
   // Mesh's dependencies expect Node's Buffer, crypto, stream, events and vm.
-  plugins: [react(), nodePolyfills({ include: ["buffer", "crypto", "stream", "events", "vm"] })],
+  plugins: [react(), tailwindcss(), nodePolyfills({ include: ["buffer", "crypto", "stream", "events", "vm"] })],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     // termul-off-chain's files are symlinks into ../off-chain, so its imports
