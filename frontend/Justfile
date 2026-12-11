@@ -1,0 +1,30 @@
+# Frontend component (Vite + React) — browser UI for Termul grants on preprod
+# Part of termul
+#
+# Depends on the off-chain package (termul-off-chain, linked from ../off-chain)
+# and reads the grant/Settings instance from ../deployments/preprod.json.
+# Provider key: copy .env.example to .env.local.
+
+# The off-chain package must be built (dist/, with the blueprint bundled in)
+# before this component can import it.
+_off-chain:
+    @if [ ! -f ../off-chain/dist/index.js ]; then just -f ../on-chain/Justfile build && just -f ../off-chain/Justfile build; fi
+
+# Install dependencies only when node_modules is missing, package.json changed,
+# or the off-chain package was rebuilt (bun copies a file: dependency).
+_install: _off-chain
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ] || [ ../off-chain/dist/index.js -nt node_modules/termul-off-chain ]; then bun install --force; fi
+
+# Type-check and bundle into dist/.
+build: _install
+    @bun run --silent build
+
+test: _install
+    @bun run --silent test
+
+# Vite dev server on http://localhost:5173.
+dev: _install
+    bun run dev
+
+clean:
+    @rm -rf node_modules dist
