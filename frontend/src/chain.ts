@@ -1,4 +1,4 @@
-import { BlockfrostProvider, BrowserWallet, KoiosProvider } from "@meshsdk/core";
+import { BlockfrostProvider, BrowserWallet, type BuiltTx, KoiosProvider } from "@meshsdk/core";
 import { type SettingsDeployment, settingsRefFor, TermulContract } from "termul-off-chain";
 
 // The frontend runs against preprod only.
@@ -69,4 +69,11 @@ export async function connect(walletId: string, deployed: Deployment): Promise<S
 
 export function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
+}
+
+/** Sign with the connected wallet (the build's payer) and submit; returns the tx hash. */
+export async function signAndSubmit(built: BuiltTx): Promise<string> {
+  await built.sign();
+  await built.submit();
+  return built.txHash;
 }

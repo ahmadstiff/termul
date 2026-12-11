@@ -1,4 +1,11 @@
-import { addressToBech32, type GrantAsset, type GrantCredential, type PlutusAddress } from "termul-off-chain";
+import {
+  addressToBech32,
+  type GrantAsset,
+  type GrantCredential,
+  type GrantDatum,
+  type Milestone,
+  type PlutusAddress,
+} from "termul-off-chain";
 
 // Pure view logic for grants: no wallet, no provider, no React.
 
@@ -33,3 +40,15 @@ export function formatAddress(a: PlutusAddress, networkId: number): string {
 export function formatDeadline(ms: number): string {
   return new Date(ms).toLocaleString();
 }
+
+// Action enablement (spec/termul.md, state machine). The deadline splits the
+// Pending window: approve strictly before it, clawback strictly after it.
+
+export const canApprove = (m: Milestone, now: number) => m.status === "Pending" && now < m.deadline;
+
+export const canClaim = (m: Milestone) => m.status === "Approved";
+
+export const canClawback = (m: Milestone, now: number) => m.status === "Pending" && now > m.deadline;
+
+export const canClose = (d: GrantDatum) =>
+  d.milestones.every((m) => m.status === "Paid" || m.status === "Reclaimed");
