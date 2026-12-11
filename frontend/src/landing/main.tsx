@@ -1,13 +1,21 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { Hero } from "@/components/Hero";
 import "@/style.css";
+import "./landing.css";
 
-const openApp = () => window.location.assign("/app/");
+import { Hero } from "./Hero";
+import { HowItWorks } from "./HowItWorks";
+import { Nav } from "./Nav";
+import { Why } from "./Why";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Hero address={null} onConnect={openApp} />
+    <Nav />
+    <main>
+      <Hero />
+      <Why />
+      <HowItWorks />
+    </main>
   </StrictMode>,
 );
