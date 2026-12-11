@@ -29,11 +29,15 @@ export function providerFromEnv(env: Env): BlockfrostProvider | KoiosProvider {
     }
     return new BlockfrostProvider(projectId);
   }
+  if (choice === "proxy") {
+    // A same-origin rewrite (vercel.json at deploy) forwards /chain to a Blockfrost-compatible API, keeping its key off the page.
+    return new BlockfrostProvider("/chain");
+  }
   if (choice === "koios") {
     // Mesh sends no Authorization header without a token; the public tier works.
     return new KoiosProvider(NETWORK, key("VITE_KOIOS_API_KEY") || (undefined as unknown as string));
   }
-  if (choice !== "demeter") throw new Error("VITE_PROVIDER must be demeter, blockfrost or koios");
+  if (choice !== "demeter") throw new Error("VITE_PROVIDER must be demeter, blockfrost, koios or proxy");
   const apiKey = key("VITE_DEMETER_API_KEY");
   if (!apiKey) throw new Error("Set VITE_DEMETER_API_KEY in frontend/.env.local (see .env.example)");
   // Demeter's Blockfrost-compatible API takes the key in the hostname.

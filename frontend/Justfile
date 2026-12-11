@@ -28,3 +28,16 @@ dev: _install
 
 clean:
     @rm -rf node_modules dist
+
+# Production deploy to Vercel from this machine. The page calls /chain on its
+# own origin and the vercel.json written here rewrites that to Demeter, so the
+# Demeter key from .env.local lives in the host config, never in the bundle.
+deploy: _install
+    #!/usr/bin/env bash
+    set -euo pipefail
+    key=$(sed -n 's/^VITE_DEMETER_API_KEY=//p' .env.local)
+    [ -n "$key" ] || { echo "Set VITE_DEMETER_API_KEY in frontend/.env.local"; exit 1; }
+    VITE_PROVIDER=proxy VITE_DEMETER_API_KEY= VITE_BLOCKFROST_PROJECT_ID= VITE_KOIOS_API_KEY= bun run --silent build
+    if grep -rqF "$key" dist; then echo "Demeter key leaked into dist/, not deploying"; exit 1; fi
+    printf '{"rewrites":[{"source":"/chain/:path*","destination":"https://%s.cardano-preprod.blockfrost-m1.dmtr.host/api/v0/:path*"}]}\n' "$key" > dist/vercel.json
+    vercel deploy dist --project termul --create-if-missing --yes --prod

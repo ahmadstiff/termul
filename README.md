@@ -138,7 +138,7 @@ Re-running is safe: a step whose result is still on chain is skipped. The refere
 
 ## Frontend
 
-`frontend/` is a one-page browser UI (Vite + React) for Termul grants on **preprod**. Connect a CIP-30 wallet set to preprod, list every grant with its milestones, approve, claim, claw back or close them, and create new grants with the connected wallet as funder. It reads the grant and Settings instance from `deployments/preprod.json` (see [Deployment (preprod)](#deployment-preprod)) and shows "not deployed yet" while that file is missing.
+`frontend/` holds the Termul landing page (`/`) and the grant app (`/app/`), built with Vite + React, for **preprod**. Connect a CIP-30 wallet set to preprod, list every grant with its milestones, approve, claim, claw back or close them, and create new grants with the connected wallet as funder. It reads the grant and Settings instance from `deployments/preprod.json` (see [Deployment (preprod)](#deployment-preprod)) and shows "not deployed yet" while that file is missing.
 
 Setup: copy [`frontend/.env.example`](frontend/.env.example) to `frontend/.env.local` and set your own provider key: `VITE_PROVIDER=demeter` (default) with `VITE_DEMETER_API_KEY`, `blockfrost` with `VITE_BLOCKFROST_PROJECT_ID`, or `koios` with an optional `VITE_KOIOS_API_KEY`. Vite puts the key into the page, so use a key you are fine exposing to its users.
 
@@ -149,6 +149,8 @@ just -f frontend/Justfile dev
 ```
 
 It builds the on-chain blueprint and the off-chain package first when `off-chain/dist` is missing. `just build` and `just test` also build and test the frontend.
+
+Deploy to Vercel with `just -f frontend/Justfile deploy` (needs the Vercel CLI, logged in). It builds with `VITE_PROVIDER=proxy`, so the page calls `/chain` on its own origin, and writes a `vercel.json` that rewrites `/chain` to Demeter with the key from `frontend/.env.local`. The key stays out of the bundle; the recipe refuses to deploy if it finds it there.
 
 ## Devnet: Yaci DevKit
 
