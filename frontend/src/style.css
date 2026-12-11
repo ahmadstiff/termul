@@ -39,3 +39,30 @@ td {
   padding: 0.25rem 0.5rem;
   text-align: left;
 }
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+label input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+label.inline {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+fieldset {
+  margin-bottom: 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}

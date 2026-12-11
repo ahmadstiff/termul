@@ -2,6 +2,7 @@ import { BrowserWallet } from "@meshsdk/core";
 import { useState } from "react";
 
 import { connect, deployment, errorMessage, NETWORK, type Session } from "@/chain";
+import { CreateGrant } from "@/CreateGrant";
 import { Grants } from "@/Grants";
 
 export function App() {
@@ -41,6 +42,7 @@ function WalletGate() {
           Connected: <code>{session.address}</code> on {NETWORK} (network id {session.networkId})
         </p>
         <Grants session={session} />
+        <CreateGrant session={session} />
       </>
     );
   }
