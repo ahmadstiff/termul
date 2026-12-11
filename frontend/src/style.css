@@ -85,49 +85,13 @@
   }
 }
 
-/* The wallet / grants / create UI, until it is restyled. */
-@layer components {
-  .legacy {
-    @apply mx-auto max-w-5xl px-5 py-16 leading-relaxed;
-  }
-  .legacy h2 {
-    @apply mt-10 mb-4 text-2xl font-medium;
-  }
-  .legacy button {
-    @apply mr-1 mb-1 rounded-control border border-hairline bg-raised px-3 py-1 text-sm transition-colors hover:bg-card disabled:opacity-50;
-  }
-  .legacy input:not([type="radio"]) {
-    @apply rounded-control border border-input bg-card px-2 py-1;
-  }
-  .legacy .error {
-    @apply whitespace-pre-wrap text-destructive;
-  }
-  .legacy code {
-    @apply font-mono break-all;
-  }
-  .legacy .grant {
-    @apply mb-4 rounded-card border bg-card px-4 py-2;
-  }
-  .legacy dt {
-    @apply font-medium;
-  }
-  .legacy th,
-  .legacy td {
-    @apply border px-2 py-1 text-left;
-  }
-  .legacy label {
-    @apply mb-2 block;
-  }
-  .legacy label input:not([type="radio"]) {
-    @apply block w-full;
-  }
-  .legacy label.inline {
-    @apply mr-4 inline-block;
-  }
-  .legacy fieldset {
-    @apply mb-4 rounded-card border p-3;
-  }
-  .legacy .row {
-    @apply mb-2 flex items-center gap-2;
+/* CSS animations (dialogs, menus, toasts, the refresh spinner) follow the OS setting too. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
