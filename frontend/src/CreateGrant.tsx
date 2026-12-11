@@ -42,7 +42,7 @@ export function CreateGrant({ session }: { session: Session }) {
 
   const ada = form.assetKind === "ada";
   return (
-    <section>
+    <section id="create">
       <h2>Create grant</h2>
       <p>The connected wallet is the funder.</p>
       <form onSubmit={onSubmit}>

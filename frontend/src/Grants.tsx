@@ -33,7 +33,7 @@ export function Grants({ session }: { session: Session }) {
   }, [refresh]);
 
   return (
-    <section>
+    <section id="grants">
       <h2>
         Grants <button onClick={refresh}>Refresh</button>
       </h2>
