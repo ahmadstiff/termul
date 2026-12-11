@@ -50,6 +50,13 @@ export type Session = {
 /** Enable a CIP-30 wallet and bind the Termul contract to the preprod deployment. */
 export async function connect(walletId: string, deployed: Deployment): Promise<Session> {
   const provider = providerFromEnv(import.meta.env);
+  // Mesh answers a failed UTxO query with an empty list, so a bad key would
+  // look like "no grants". Protocol parameters fail loudly: probe them.
+  try {
+    await provider.fetchProtocolParameters();
+  } catch (e) {
+    throw new Error(`The provider did not answer; check your key in frontend/.env.local. ${errorMessage(e)}`);
+  }
   const wallet = await BrowserWallet.enable(walletId);
   const networkId = await wallet.getNetworkId();
   if (networkId !== NETWORK_ID) throw new Error(`Switch the wallet to ${NETWORK} (testnet)`);
