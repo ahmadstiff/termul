@@ -5,3 +5,16 @@ body {
   padding: 1rem;
   line-height: 1.4;
 }
+
+button {
+  margin: 0 0.25rem 0.25rem 0;
+}
+
+.error {
+  color: #b00020;
+  white-space: pre-wrap;
+}
+
+code {
+  word-break: break-all;
+}
