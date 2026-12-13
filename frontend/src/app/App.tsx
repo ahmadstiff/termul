@@ -1,4 +1,4 @@
-import { BookOpen, LayoutList, Mountain, Plus } from "lucide-react";
+import { BookOpen, LayoutList, Plus } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
@@ -40,8 +40,7 @@ export function App() {
             href="/"
             className="flex items-center gap-2 justify-self-start rounded-sm text-[17px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Mountain size={18} strokeWidth={1.5} className="text-primary" />
-            Termul
+            <img src="/termul-logo.png" alt="Termul" width={105} height={24} className="h-6 w-auto" />
           </a>
           <div className="flex min-w-0 justify-center max-md:justify-end">
             <PillNav

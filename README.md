@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/logo.png" alt="Termul" width="420" /></p>
+
 # termul
 
 **Termul** is a milestone grant escrow on Cardano. A funder locks a grant once, split into milestones with fixed amounts and deadlines; a reviewer (one key, an M-of-N smart wallet or a DAO) approves each milestone before its deadline, and its amount goes to the recipient. If a deadline passes without approval, the funder claws that milestone back; a contracts-library Settings instance can pause every grant. Full specification: [`spec/termul.md`](spec/termul.md).

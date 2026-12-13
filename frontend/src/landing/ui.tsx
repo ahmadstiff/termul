@@ -21,11 +21,7 @@ export const ICON_BUTTON =
 export function Wordmark() {
   return (
     <a href="#top" className="flex items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4">
-      <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
-        <rect x="1" y="1" width="26" height="26" rx="7" fill="#efe9de" />
-        <path d="M8 10h12M14 10v10" stroke="#161513" strokeWidth="2.6" strokeLinecap="round" />
-      </svg>
-      <span className="text-lg font-semibold">termul</span>
+      <img src="/termul-logo.png" alt="Termul" width={105} height={24} className="h-6 w-auto" />
     </a>
   );
 }
