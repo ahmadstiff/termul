@@ -8,7 +8,7 @@ export const EASE = [0.22, 1, 0.36, 1] as const;
 
 const PRESS =
   "inline-flex items-center justify-center gap-2 font-medium transition-[background-color,border-color,color,transform] duration-150 ease-standard active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2";
-export const PRIMARY_BUTTON = cn("rounded-control bg-primary text-primary-foreground hover:bg-[#ff9a55]", PRESS);
+export const PRIMARY_BUTTON = cn("rounded-control bg-primary text-primary-foreground hover:bg-[#9d80ff]", PRESS);
 export const SECONDARY_BUTTON = cn(
   "rounded-control border border-hairline bg-raised text-foreground hover:bg-[#2e2b28]",
   PRESS,

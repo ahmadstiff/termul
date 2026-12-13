@@ -57,8 +57,8 @@
   --popover-foreground: #efe9de;
   --raised: #262421;
   --hairline: rgb(239 233 222 / 8%);
-  --primary: #ff8a3d;
-  --primary-foreground: #1a0e00;
+  --primary: #8a66fd;
+  --primary-foreground: #0f0a24;
   --secondary: #262421;
   --secondary-foreground: #efe9de;
   --muted: #262421;
@@ -70,7 +70,7 @@
   --destructive: #e5484d;
   --border: var(--hairline);
   --input: var(--hairline);
-  --ring: #ff8a3d;
+  --ring: #8a66fd;
 }
 
 @layer base {

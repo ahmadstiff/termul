@@ -67,7 +67,7 @@ function Scene() {
     <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
       <div className="absolute inset-x-0 top-[34%] bottom-0">
         <Topography
-          color="#ff8a3d"
+          color="#8a66fd"
           lineCount={32}
           lineWidth={1.2}
           elevation={1.35}
